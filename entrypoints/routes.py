@@ -31,6 +31,21 @@ def users():
     if not admin_only(): return jsonify({'error':'forbidden'}),403
     return jsonify([u.public() for u in User.query.all()])
 
+@api.put('/users/<int:user_id>')
+@jwt_required()
+def update_user(user_id):
+    if not admin_only(): return jsonify({'error':'forbidden'}),403
+    user=User.query.get_or_404(user_id); data=request.get_json() or {}
+    for key in ('name','email','role'):
+        if key in data: setattr(user,key,data[key])
+    db.session.commit(); return jsonify(user.public())
+
+@api.delete('/users/<int:user_id>')
+@jwt_required()
+def delete_user(user_id):
+    if not admin_only(): return jsonify({'error':'forbidden'}),403
+    user=User.query.get_or_404(user_id); db.session.delete(user); db.session.commit(); return '',204
+
 @api.post('/teams')
 @jwt_required()
 def create_team():
