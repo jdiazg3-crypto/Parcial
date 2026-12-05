@@ -17,6 +17,7 @@ def register():
     data=request.get_json() or {}
     if not all(data.get(k) for k in ('name','email','password')): return jsonify({'error':'name, email and password are required'}),400
     if User.query.filter_by(email=data['email']).first(): return jsonify({'error':'email already exists'}),409
+    data['role'] = 'USER'
     return jsonify(create_user(db,data).public()),201
 
 @api.post('/auth/login')
